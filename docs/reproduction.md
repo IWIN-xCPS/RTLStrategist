@@ -53,12 +53,12 @@ python -m scripts.validate_imported_benchmarks --full-panel --benchmark cvdp
 
 ## 3. Model-backed evaluation
 
-Start the [Strategy Planner server](../models/README.md) with the trained adapter.
+Start the [Strategy Planner server](../models/README.md) using the released merged weights from [`Frostyyume/RTLStrategist-Planner`](https://huggingface.co/Frostyyume/RTLStrategist-Planner) (or pass `--adapter-path models/planner-grpo-cfa` with `--model-path models/Qwen2.5-Coder-3B-Instruct` for a locally trained LoRA adapter).
 
 ```sh
+hf download Frostyyume/RTLStrategist-Planner --include "4B/*" --local-dir models/RTLStrategist-Planner
 python -m scripts.serve_planner \
-  --model-path models/Qwen2.5-Coder-3B-Instruct \
-  --adapter-path models/planner-grpo-cfa \
+  --model-path models/RTLStrategist-Planner/4B \
   --model-id rtlstrategist-planner \
   --port 18080
 ```
