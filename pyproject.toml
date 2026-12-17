@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rtlstrategist"
+version = "1.0.0"
+description = "Revisable workflow strategies for EDA-grounded RTL generation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = [
+  "RestrictedPython>=7.2,<8",
+  "httpx>=0.27,<1",
+  "openai>=1.54,<2",
+  "python-dotenv>=1,<2",
+  "PyYAML>=6,<7",
+  "vcdvcd>=2,<3",
+]
+
+[project.scripts]
+rtlstrategist-smoke = "scripts.smoke_release:main"
+
+[project.optional-dependencies]
+retrieval = ["sentence-transformers>=3,<6"]
+train = [
+  "accelerate>=1,<2",
+  "datasets>=3,<5",
+  "peft>=0.13,<0.16",
+  "torch>=2.4,<3",
+  "transformers>=4.46,<5",
+  "trl==0.15.2",
+]
+serve = [
+  "fastapi>=0.110,<1",
+  "lm-format-enforcer>=0.10,<1",
+  "peft>=0.13,<0.16",
+  "torch>=2.4,<3",
+  "transformers>=4.46,<5",
+  "uvicorn>=0.27,<1",
+]
+cvdp = [
+  "cocotb>=2.0,<3",
+  "pytest>=8,<10",
+]
+test = [
+  "pytest>=8,<10",
+  "pytest-asyncio>=0.24,<2",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src", "src.*", "scripts", "configs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.setuptools.package-data]
+configs = ["benchmark_panels.json", "*.yaml", "ablations/*.py"]
