@@ -19,8 +19,8 @@
 
 <p>
   <a href="https://aaai.org/"><img src="https://img.shields.io/badge/AAAI-2027-5B4FE9" alt="AAAI 2027"></a>
-  <a href="#release-roadmap"><img src="https://img.shields.io/badge/Paper-Coming%20Soon-B31B1B" alt="Paper"></a>
-  <a href="#release-roadmap"><img src="https://img.shields.io/badge/Weights-Coming%20Soon-FFD21E?logo=huggingface&logoColor=black" alt="Weights"></a>
+  <a href="#citation"><img src="https://img.shields.io/badge/Paper-Coming%20Soon-B31B1B" alt="Paper"></a>
+  <a href="models/README.md"><img src="https://img.shields.io/badge/Weights-Coming%20Soon-FFD21E?logo=huggingface&logoColor=black" alt="Weights"></a>
   <img src="https://img.shields.io/badge/Benchmarks-VerilogEval--v2--ext%20%7C%20RTLLM--v2%20%7C%20CVDP-0A7EC2" alt="Benchmarks">
   <img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-4CAF50" alt="License: Apache-2.0"></a>
@@ -82,15 +82,6 @@
 - **Workflow synthesis.** The Workflow Realizer uses the workflow family as a starting point and translates the full sketch into a `WorkflowSpec`. A validator checks agent roles, data flow, tool schedules, repair policies, and resource limits.
 - **Two-level adaptation.** The inner loop repairs RTL within the current workflow. If diagnostics give little guidance or repairs stall, the outer loop can revise the sketch and generate a new workflow.
 - **Strategy–Evidence Alignment (SEA).** RASE@1M measures risk-aligned successes per million raw model tokens. Risk-Targeted Revision (RTR) measures how closely edits address the risks identified after a failure.
-
-<a id="release-roadmap"></a>
-
-### Release Roadmap
-
-- [x] Accepted to **AAAI 2027** (Main Technical Track)
-- [x] Source code, serving interfaces, training recipes, and CPU smoke tests
-- [ ] Strategy Planner LoRA checkpoints and the original training corpus
-- [ ] Camera-ready paper and arXiv link
 
 ---
 
@@ -597,9 +588,18 @@ Cite the AAAI 2027 paper using the following BibTeX entry.
 
 ---
 
+<a id="acknowledgments"></a>
+
+## Acknowledgments
+
+RTLStrategist builds on public RTL benchmarks and prior agentic verification efforts, including [VerilogEval](https://github.com/NVlabs/verilog-eval), [Veri-Sure](https://github.com/xyjoey/Veri-Sure) (`VerilogEval-v2-ext`), [RTLLM](https://github.com/hkust-zhiyao/RTLLM), and [CVDP](https://huggingface.co/datasets/nvidia/cvdp-benchmark-dataset). Our Planner training and workflow execution stack relies on [Qwen2.5-Coder](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct), [Transformers](https://github.com/huggingface/transformers), [TRL](https://github.com/huggingface/trl), [PEFT](https://github.com/huggingface/peft), [RestrictedPython](https://github.com/zopefoundation/RestrictedPython), [cocotb](https://github.com/cocotb/cocotb), and the open-source EDA toolchain—[Verilator](https://www.veripool.org/verilator/), [Icarus Verilog](https://github.com/steveicarus/iverilog), [Yosys](https://github.com/YosysHQ/yosys), [SymbiYosys](https://github.com/YosysHQ/sby), and [Z3](https://github.com/Z3Prover/z3).
+
+This work was supported in part by the Natural Science Foundation of Shanghai under Grant 25ZR1401198, and in part by the National Natural Science Foundation of China under Grant U22A2050 and Grant 62432009.
+
+---
+
 <a id="license"></a>
 
-## License & Acknowledgments
+## License
 
-- **Code License.** RTLStrategist uses the [Apache License 2.0](LICENSE). The [third-party notices](THIRD_PARTY_NOTICES.md) list the licenses for external models, benchmarks, and tools.
-- **Acknowledgments.** RTLStrategist builds on [Qwen2.5-Coder](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct), [VerilogEval](https://github.com/NVlabs/verilog-eval), [Veri-Sure](https://arxiv.org/abs/2601.19747) (`VerilogEval-v2-ext`), [RTLLM](https://github.com/hkust-zhiyao/RTLLM), [CVDP](https://huggingface.co/datasets/nvidia/cvdp-benchmark-dataset), and the open-source EDA toolchain (`Icarus Verilog`, `Verilator`, `Yosys`, `SymbiYosys`, `Z3`).
+This project is released under the [Apache License 2.0](LICENSE). External model weights, benchmark datasets, and EDA tools retain their respective upstream licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
