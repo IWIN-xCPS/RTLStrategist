@@ -1,0 +1,69 @@
+# Matched global-advantage GRPO baseline configuration (without field-level attribution)
+base_model: "Qwen/Qwen2.5-Coder-3B-Instruct"
+sft_lora_path: "models/planner-sft"
+output_dir: "models/planner-grpo-global"
+
+num_generations: 16
+max_steps: 500
+max_prompt_length: 3072
+max_completion_length: 768
+temperature: 1.0
+top_p: 0.97
+beta: 0.03
+epsilon: 0.20
+
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.05
+lora_target_modules:
+  - "q_proj"
+  - "k_proj"
+  - "v_proj"
+  - "o_proj"
+  - "gate_proj"
+  - "up_proj"
+  - "down_proj"
+
+lr: 7.5e-7
+num_epochs: 1
+per_device_batch_size: 16
+gradient_accumulation_steps: 1
+warmup_ratio: 0.10
+weight_decay: 0.0
+
+reward_mode: "counterfactual_field_attribution"
+require_counterfactual: true
+require_causal_audit: true
+minimum_causal_repeats: 6
+minimum_matched_workers: 2
+minimum_directional_support: 5
+required_causal_fields: []
+required_causal_groups:
+  - "task_profile"
+  - "semantic_risks"
+  - "workflow_family"
+  - "verification_utility"
+  - "resource_policy"
+  - "constraints"
+field_token_credit: false
+global_credit_weight: 1.0
+field_effect_min_abs: 0.01
+field_effect_clip: 0.50
+max_field_advantage: null
+require_online_execution: true
+online_executor_factory: "src.train.paper_training_harness:build_executor"
+schema_reward: 0.02
+invalid_penalty: -1.20
+
+logging_steps: 1
+save_steps: 50
+save_total_limit: 3
+bf16: true
+gradient_checkpointing: true
+seed: 53
+report_to: "none"
+local_files_only: false
+
+extra_args:
+  lr_scheduler_type: "constant_with_warmup"
+  max_grad_norm: 0.1

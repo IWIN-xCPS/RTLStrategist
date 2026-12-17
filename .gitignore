@@ -1,0 +1,24 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.env
+*.egg-info/
+dist/
+build/
+
+# Runtime outputs, benchmarks, and model weights
+runs/
+checkpoints/
+data/
+models/*/
+!models/README.md
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.vcd
+*.fst
+*.jsonl
+!tests/**/*.jsonl

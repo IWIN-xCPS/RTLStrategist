@@ -1,0 +1,40 @@
+# Paper training hyperparameters: StrategySketch SFT configuration (Qwen2.5-Coder-3B-Instruct LoRA)
+base_model: "Qwen/Qwen2.5-Coder-3B-Instruct"
+output_dir: "models/planner-sft"
+
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.05
+lora_target_modules:
+  - "q_proj"
+  - "k_proj"
+  - "v_proj"
+  - "o_proj"
+  - "gate_proj"
+  - "up_proj"
+  - "down_proj"
+
+lr: 1.0e-4
+num_epochs: 2
+per_device_batch_size: 1
+gradient_accumulation_steps: 32
+warmup_ratio: 0.03
+weight_decay: 0.0
+max_seq_length: 4096
+train_on_prompt: false
+assistant_response_template: "<|im_start|>assistant\n"
+
+logging_steps: 10
+save_steps: 50
+save_total_limit: 3
+bf16: true
+gradient_checkpointing: true
+seed: 42
+require_executed_selection: true
+required_example_types: [initial, adaptive]
+expected_example_counts: {initial: 8618, adaptive: 4000}
+report_to: "none"
+local_files_only: false
+
+extra_args:
+  lr_scheduler_type: "linear"

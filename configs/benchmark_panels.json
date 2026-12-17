@@ -1,0 +1,22 @@
+{
+  "cvdp": {
+    "size": 78,
+    "digest": "5146355d714022b92ba8a2754ecd9329ef336d50e16ebdb3ee61afbfbfaf0e22"
+  },
+  "rtllm-v2.0": {
+    "size": 50,
+    "digest": "79580fa862d63d84756c8b63779e60b1c48ad268af38f28d85c5aeee5ea8c01a"
+  },
+  "verilogeval-v2": {
+    "size": 156,
+    "digest": "3da8c46a1a2164ec7e7a29f219cb264585be2f38e160eb2d91c3bc249d26c465"
+  },
+  "verilogeval-v2-ext": {
+    "size": 209,
+    "digest": "26a247eca1045d56546a9a87c4a406e7275d23b057a4bf520149f4f4904ce8dc"
+  },
+  "rtllm-v2": {
+    "size": 50,
+    "digest": "79580fa862d63d84756c8b63779e60b1c48ad268af38f28d85c5aeee5ea8c01a"
+  }
+}
