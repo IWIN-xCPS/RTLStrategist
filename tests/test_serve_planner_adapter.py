@@ -130,3 +130,55 @@ def test_load_causal_model_with_adapter_wraps_before_cuda_eval(monkeypatch) -> N
     for model in (base_model, adapted_model):
         model.merge_and_unload.assert_not_called()
         model.save_pretrained.assert_not_called()
+
+
+def test_resolve_model_target_and_subfolder_compatibility(monkeypatch, tmp_path) -> None:
+    module, model_loader = _load_serve_planner(monkeypatch)
+    assert module._resolve_model_target("Frostyyume/RTLStrategist-Planner/4B") == (
+        "Frostyyume/RTLStrategist-Planner",
+        "4B",
+    )
+    assert module._resolve_model_target("Frostyyume/RTLStrategist-Planner/tree/main/3B") == (
+        "Frostyyume/RTLStrategist-Planner",
+        "3B",
+    )
+
+    local_root = tmp_path / "RTLStrategist-Planner"
+    (local_root / "4B").mkdir(parents=True)
+    (local_root / "4B" / "config.json").write_text("{}", encoding="utf-8")
+    assert module._resolve_model_target(str(local_root)) == (str(local_root), "4B")
+
+    events: list[str] = []
+    merged_model = _FakeModel("merged", events)
+    model_loader.return_value = merged_model
+
+    real_import = builtins.__import__
+
+    def reject_peft_import(name, *args, **kwargs):
+        if name == "peft" or name.startswith("peft."):
+            raise AssertionError("peft must not be imported for standalone checkpoints")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", reject_peft_import)
+
+    loaded = module._load_causal_model("/base", str(local_root / "4B"))
+    assert loaded is merged_model
+    model_loader.assert_called_once_with(
+        str(local_root / "4B"),
+        local_files_only=True,
+        trust_remote_code=False,
+        torch_dtype=sys.modules["torch"].bfloat16,
+    )
+    assert events == ["merged.cuda", "merged.eval"]
+
+    model_loader.reset_mock()
+    events.clear()
+    loaded_sub = module._load_causal_model(str(local_root), None, subfolder="4B")
+    assert loaded_sub is merged_model
+    model_loader.assert_called_once_with(
+        str(local_root),
+        local_files_only=True,
+        trust_remote_code=False,
+        subfolder="4B",
+        torch_dtype=sys.modules["torch"].bfloat16,
+    )
