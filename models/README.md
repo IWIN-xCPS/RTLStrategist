@@ -1,11 +1,13 @@
 # Model Weights and Serving Interfaces
 
-The Strategy Planner uses `Qwen/Qwen2.5-Coder-3B-Instruct` with an SFT or GRPO-CFA LoRA adapter. The [training guide](../docs/reproduction.md#4-planner-training) covers both stages. Checkpoint availability is listed in the [release roadmap](../README.md#release-roadmap).
+Pretrained Strategy Planner checkpoints are hosted at [`Frostyyume/RTLStrategist-Planner`](https://huggingface.co/Frostyyume/RTLStrategist-Planner) in two merged standalone variants (`4B/` on `Qwen/Qwen3-4B`, recommended; `3B/` on `Qwen/Qwen2.5-Coder-3B-Instruct`, matching the paper backbone scale). Locally trained checkpoints use `Qwen/Qwen2.5-Coder-3B-Instruct` with an SFT or GRPO-CFA LoRA adapter; the [training guide](../docs/reproduction.md#4-planner-training) covers both stages.
 
 ## Expected directory layout
 
 Git ignores local weights under `models/`. Training uses a Hugging Face Hub ID by default. For offline training, pass `--base-model models/Qwen2.5-Coder-3B-Instruct` and set `local_files_only: true` in the training preset.
 
+- `models/RTLStrategist-Planner/4B/` — merged open-source Planner weights (`Qwen/Qwen3-4B`, Apache-2.0) downloaded from Hugging Face
+- `models/RTLStrategist-Planner/3B/` — merged paper-scale Planner weights (`Qwen/Qwen2.5-Coder-3B-Instruct`, Qwen Research License) downloaded from Hugging Face
 - `models/Qwen2.5-Coder-3B-Instruct/` — base model for Planner serving and training (`configs/planner_sft.yaml`, `configs/planner_grpo_cfa.yaml`)
 - `models/planner-sft/` — SFT LoRA adapter directory (or output of `scripts/train_strategy_sft.py`)
 - `models/planner-grpo-cfa/` — GRPO-CFA LoRA adapter directory (or output of `scripts/train_strategy_grpo.py`)
@@ -15,8 +17,20 @@ Git ignores local weights under `models/`. Training uses a Hugging Face Hub ID b
 
 The Planner server uses `lm-format-enforcer` to constrain generation to the `StrategySketch` and `AdaptationDecision` schemas.
 
+Download the desired subfolder and start the server directly on the merged weights (omit `--adapter-path`):
+
 ```sh
 python -m pip install '.[serve]'
+hf download Frostyyume/RTLStrategist-Planner --include "4B/*" --local-dir models/RTLStrategist-Planner
+python -m scripts.serve_planner \
+  --model-path models/RTLStrategist-Planner/4B \
+  --model-id rtlstrategist-planner \
+  --port 18080
+```
+
+For `3B/`, replace `4B` with `3B`. To serve a locally trained LoRA adapter instead, pass the base model and `--adapter-path`:
+
+```sh
 python -m scripts.serve_planner \
   --model-path models/Qwen2.5-Coder-3B-Instruct \
   --adapter-path models/planner-grpo-cfa \

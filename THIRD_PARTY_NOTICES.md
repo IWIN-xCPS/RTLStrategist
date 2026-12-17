@@ -4,6 +4,7 @@ RTLStrategist source code uses the [Apache License 2.0](LICENSE). The upstream p
 
 | Resource | License | Upstream reference |
 | --- | --- | --- |
+| Qwen3-4B | Apache-2.0 | https://huggingface.co/Qwen/Qwen3-4B/blob/main/LICENSE |
 | Qwen2.5-Coder-3B-Instruct | Qwen Research License | https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct/blob/main/LICENSE |
 | Qwen2.5-Coder-14B-Instruct | Apache-2.0 | https://huggingface.co/Qwen/Qwen2.5-Coder-14B-Instruct/blob/main/LICENSE |
 | ChipMATE-V-9B | See model card | https://huggingface.co/core12345/ChipMATE-V-9B |

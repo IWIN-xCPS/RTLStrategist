@@ -20,7 +20,7 @@
 <p>
   <a href="https://aaai.org/"><img src="https://img.shields.io/badge/AAAI-2027-5B4FE9" alt="AAAI 2027"></a>
   <a href="#citation"><img src="https://img.shields.io/badge/Paper-Coming%20Soon-B31B1B" alt="Paper"></a>
-  <a href="models/README.md"><img src="https://img.shields.io/badge/Weights-Coming%20Soon-FFD21E?logo=huggingface&logoColor=black" alt="Weights"></a>
+  <a href="https://huggingface.co/Frostyyume/RTLStrategist-Planner"><img src="https://img.shields.io/badge/Weights-Hugging%20Face-FFD21E?logo=huggingface&logoColor=black" alt="Weights"></a>
   <img src="https://img.shields.io/badge/Benchmarks-VerilogEval--v2--ext%20%7C%20RTLLM--v2%20%7C%20CVDP-0A7EC2" alt="Benchmarks">
   <img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-4CAF50" alt="License: Apache-2.0"></a>
@@ -492,13 +492,13 @@ Use both Icarus and Verilator for default evaluation. See [docs/reproduction.md]
 <details>
 <summary><strong>Model-Backed Evaluation &amp; Ablation Commands</strong></summary>
 
-1. Start the OpenAI-compatible Planner endpoint with `Qwen2.5-Coder-3B-Instruct` and the GRPO-CFA LoRA adapter.
+1. Download the merged Strategy Planner weights from [`Frostyyume/RTLStrategist-Planner`](https://huggingface.co/Frostyyume/RTLStrategist-Planner) (`4B/` recommended; `3B/` for the paper-scale `Qwen2.5-Coder-3B-Instruct` backbone) and start the OpenAI-compatible Planner endpoint (omit `--adapter-path` for merged weights; pass `--adapter-path` only for locally trained LoRA adapters).
 
 ```sh
 python -m pip install '.[serve]'
+hf download Frostyyume/RTLStrategist-Planner --include "4B/*" --local-dir models/RTLStrategist-Planner
 python -m scripts.serve_planner \
-  --model-path models/Qwen2.5-Coder-3B-Instruct \
-  --adapter-path models/planner-grpo-cfa \
+  --model-path models/RTLStrategist-Planner/4B \
   --model-id rtlstrategist-planner \
   --port 18080
 ```
