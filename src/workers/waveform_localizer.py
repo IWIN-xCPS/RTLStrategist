@@ -261,6 +261,7 @@ class WaveformLocalizerAgent:
         """
         self._last_usage = None
         if not report.diverged:
+            self._last_usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
             return LocalizationHint(natural_language_hint="no divergence vs reference")
 
         suspect_signals = [p.port for p in report.ports]
@@ -270,6 +271,7 @@ class WaveformLocalizerAgent:
         structured_hint = self._build_structured_hint(report)
 
         if ptype in ("reset_or_init", "bitwise", "sporadic"):
+            self._last_usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
             return LocalizationHint(
                 suspect_signals=suspect_signals,
                 suspect_cycles=suspect_cycles,
@@ -278,6 +280,7 @@ class WaveformLocalizerAgent:
 
         # general / unknown → ask LLM but with structured prior
         if not use_llm_for_general:
+            self._last_usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
             return LocalizationHint(
                 suspect_signals=suspect_signals,
                 suspect_cycles=suspect_cycles,
@@ -426,6 +429,7 @@ class WaveformLocalizerAgent:
         if prefer_zero_llm:
             fast = _build_zero_llm_hint(log, sim_result.failed_tests)
             if fast is not None:
+                self._last_usage = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
                 return fast
         user = (
             f"RTL:\n```verilog\n{rtl}\n```\n\n"

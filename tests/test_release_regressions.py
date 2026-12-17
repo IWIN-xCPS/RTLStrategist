@@ -986,3 +986,110 @@ def test_final_security_and_bug_regressions(tmp_path: Path, monkeypatch) -> None
     pyproject = tomllib.loads((Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8"))
     assert "ablations/*.py" in pyproject["tool"]["setuptools"]["package-data"]["configs"]
 
+
+def test_failed_worker_http_calls_do_not_poison_unknown_usage_calls(monkeypatch) -> None:
+    """Failed worker HTTP calls must not increment unknown_usage_calls, while missing usage on ok=True still does."""
+    from contextvars import ContextVar
+    from types import SimpleNamespace
+    from src.eda.vcd_diff import DivergenceReport, PortDivergence
+    from src.workers.waveform_localizer import WaveformLocalizerAgent
+    from src.workflow_runtime.runtime import (
+        _CountingWorker,
+        _DesignerProxy,
+        _LocalizerProxy,
+        _RecordingState,
+    )
+
+    # 1. _DesignerProxy._generate & _refine + _LocalizerProxy._from_sim_failure + _CountingWorker raising without usage
+    class _FailingDesigner:
+        def __init__(self) -> None:
+            self._usage_slot: ContextVar[list | None] = ContextVar("d_slot", default=None)
+
+        def generate(self, *_args, **_kwargs):
+            raise RuntimeError("APITimeoutError")
+
+        def refine(self, *_args, **_kwargs):
+            raise RuntimeError("APIConnectionError")
+
+        def extra_tool(self):
+            raise RuntimeError("transient error")
+
+    class _FailingLocalizer:
+        def __init__(self) -> None:
+            self._usage_slot: ContextVar[list | None] = ContextVar("l_slot", default=None)
+
+        def from_sim_failure(self, *_args, **_kwargs):
+            raise RuntimeError("APITimeoutError")
+
+    class _FailingWorker:
+        def __init__(self) -> None:
+            self._usage_slot: ContextVar[list | None] = ContextVar("w_slot", default=None)
+
+        def write(self, *_args, **_kwargs):
+            raise RuntimeError("APITimeoutError")
+
+    state = _RecordingState()
+    d_proxy = _DesignerProxy(_FailingDesigner(), state)
+    l_proxy = _LocalizerProxy(_FailingLocalizer(), state)
+    w_proxy = _CountingWorker(_FailingWorker(), state, "sva_writer")
+    monkeypatch.setattr(_DesignerProxy, "_ALLOWED_METHODS", frozenset({"generate", "refine", "extra_tool"}))
+    for call in (
+        lambda: d_proxy.generate("spec"),
+        lambda: d_proxy.refine("module m; endmodule", "fb"),
+        lambda: d_proxy.extra_tool(),
+        lambda: w_proxy.write("spec"),
+    ):
+        with pytest.raises(RuntimeError):
+            call()
+    hint = l_proxy.from_sim_failure(SimpleNamespace(log="err", failed_tests=[]), "rtl", "tb")
+    assert "localizer_error" in hint.natural_language_hint
+    assert state.token_usage["unknown_usage_calls"] == 0
+
+    # 2. Exception AFTER partial usage recorded in _usage_slot still absorbs partial usage with unknown_usage_calls == 0.
+    class _PartialDesigner:
+        def __init__(self) -> None:
+            self._usage_slot: ContextVar[list | None] = ContextVar("pd_slot", default=None)
+
+        def generate(self, *_args, **_kwargs):
+            slot = self._usage_slot.get()
+            if slot is not None:
+                slot[0] = {"model": "m", "prompt_tokens": 11, "completion_tokens": 7, "calls": 1}
+            raise RuntimeError("fallback failed")
+
+    state_partial = _RecordingState()
+    pd_proxy = _DesignerProxy(_PartialDesigner(), state_partial)
+    with pytest.raises(RuntimeError, match="fallback failed"):
+        pd_proxy.generate("spec")
+    assert state_partial.token_usage["prompt"] == 11
+    assert state_partial.token_usage["completion"] == 7
+    assert state_partial.token_usage["unknown_usage_calls"] == 0
+
+    # 3. Normal return (ok=True) with usage=None STILL increments unknown_usage_calls == 1.
+    class _OkNoUsageDesigner:
+        def __init__(self) -> None:
+            self._usage_slot: ContextVar[list | None] = ContextVar("ok_slot", default=None)
+
+        def generate(self, *_args, **_kwargs):
+            return "module TopModule; endmodule"
+
+    state_ok_missing = _RecordingState()
+    ok_proxy = _DesignerProxy(_OkNoUsageDesigner(), state_ok_missing)
+    assert ok_proxy.generate("spec") == "module TopModule; endmodule"
+    assert state_ok_missing.token_usage["unknown_usage_calls"] == 1
+
+    # 4. WaveformLocalizerAgent.from_vcd_diff zero-LLM early returns set calls=0 and keep unknown_usage_calls == 0.
+    loc = WaveformLocalizerAgent(model="dummy", base_url="http://127.0.0.1:8000/v1")
+    monkeypatch.setattr(loc, "_chat", lambda *_a, **_kw: (_ for _ in ()).throw(AssertionError("_chat should not run")))
+    state_loc = _RecordingState()
+    loc_proxy = _LocalizerProxy(loc, state_loc)
+    rep_div = DivergenceReport(
+        diverged=True,
+        ports=[PortDivergence(port="q", first_diverge_time=10, first_diverge_cycle=1, expected="0", got="1")],
+        pattern={"type": "bitwise"},
+    )
+    h = loc_proxy.from_vcd_diff(rep_div, "module TopModule; endmodule")
+    assert "q" in (h.suspect_signals or [])
+    assert loc._last_usage == {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0}
+    assert state_loc.token_usage["unknown_usage_calls"] == 0
+
+

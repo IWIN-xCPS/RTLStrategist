@@ -492,13 +492,13 @@ Use both Icarus and Verilator for default evaluation. See [docs/reproduction.md]
 <details>
 <summary><strong>Model-Backed Evaluation &amp; Ablation Commands</strong></summary>
 
-1. Download the merged Strategy Planner weights from [`Frostyyume/RTLStrategist-Planner`](https://huggingface.co/Frostyyume/RTLStrategist-Planner) (`4B/` recommended; `3B/` for the paper-scale `Qwen2.5-Coder-3B-Instruct` backbone) and start the OpenAI-compatible Planner endpoint (omit `--adapter-path` for merged weights; pass `--adapter-path` only for locally trained LoRA adapters).
+1. Start the OpenAI-compatible Planner endpoint from [`Frostyyume/RTLStrategist-Planner`](https://huggingface.co/Frostyyume/RTLStrategist-Planner) (`4B/` recommended, or pass `--subfolder 3B`):
 
 ```sh
 python -m pip install '.[serve]'
-hf download Frostyyume/RTLStrategist-Planner --include "4B/*" --local-dir models/RTLStrategist-Planner
 python -m scripts.serve_planner \
-  --model-path models/RTLStrategist-Planner/4B \
+  --model-path Frostyyume/RTLStrategist-Planner \
+  --subfolder 4B \
   --model-id rtlstrategist-planner \
   --port 18080
 ```

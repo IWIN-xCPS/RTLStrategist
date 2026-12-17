@@ -828,7 +828,8 @@ class _CountingWorker:
                 used = slot[0] if slot is not None else getattr(inner, "_last_usage", None)
                 if slot_token is not None and slot_var is not None:
                     slot_var.reset(slot_token)
-                state.absorb_usage(used)
+                if used is not None or ok:
+                    state.absorb_usage(used)
                 step_idx = max(0, len(getattr(state, "intermediate_rtls", ()) or ()) - 1)
                 state.trace.append(ToolCall(
                     tool=self._tool_name,  # type: ignore[arg-type]
@@ -932,7 +933,8 @@ class _LocalizerProxy:
                 used = slot[0] if slot is not None else getattr(inner, "_last_usage", None)
                 if slot_token is not None and slot_var is not None:
                     slot_var.reset(slot_token)
-                state.absorb_usage(used)
+                if used is not None or ok:
+                    state.absorb_usage(used)
                 step_idx = max(0, len(getattr(state, "intermediate_rtls", ()) or ()) - 1)
                 state.trace.append(ToolCall(
                     tool="localizer",  # type: ignore[arg-type]
@@ -1014,7 +1016,8 @@ class _LocalizerProxy:
             used = slot[0] if slot is not None else getattr(inner, "_last_usage", None)
             if slot_token is not None and isinstance(slot_var, ContextVar):
                 slot_var.reset(slot_token)
-            state.absorb_usage(used)
+            if used is not None or ok:
+                state.absorb_usage(used)
             step_idx = max(0, len(getattr(state, "intermediate_rtls", ()) or ()) - 1)
             state.trace.append(ToolCall(
                 tool="localizer",  # type: ignore[arg-type]
@@ -1100,10 +1103,15 @@ class _DesignerProxy:
 
         def _wrapped(*args, **kwargs):
             state.bump()
+            ok = False
             try:
-                return attr(*args, **kwargs)
+                result = attr(*args, **kwargs)
+                ok = True
+                return result
             finally:
-                state.absorb_usage(getattr(inner, "_last_usage", None))
+                used = getattr(inner, "_last_usage", None)
+                if used is not None or ok:
+                    state.absorb_usage(used)
         return _wrapped
 
     def _generate(self, spec_text, plan=None, constraints=None, in_context_rtls=None):
@@ -1168,6 +1176,7 @@ class _DesignerProxy:
             object.__setattr__(self, "_cfa_generate_calls", call_index + 1)
             object.__setattr__(self, "_cfa_skipped_calls", int(self._cfa_skipped_calls) + 1)
             return returned_rtl
+        ok = False
         slot: list | None = None
         slot_token = None
         slot_var = getattr(inner, "_usage_slot", None)
@@ -1200,11 +1209,13 @@ class _DesignerProxy:
                     lambda: inner.generate(self._with_interface_lock(spec_text), **kwargs),
                     timeout_sec=timeout_sec,
                 )
+            ok = True
         finally:
             used = slot[0] if slot is not None else getattr(inner, "_last_usage", None)
             if slot_token is not None and isinstance(slot_var, ContextVar):
                 slot_var.reset(slot_token)
-            state.absorb_usage(used)
+            if used is not None or ok:
+                state.absorb_usage(used)
         if initial_policy is None:
             return generated_rtl
         policy, cache_path, identity = initial_policy
@@ -1286,6 +1297,7 @@ class _DesignerProxy:
             current_generation_seed(), "designer", "refine",
             state.next_llm_ordinal("designer", "refine"),
         )
+        ok = False
         slot: list | None = None
         slot_token = None
         slot_var = getattr(inner, "_usage_slot", None)
@@ -1298,19 +1310,23 @@ class _DesignerProxy:
             locked_feedback = self._with_interface_lock(feedback)
             with designer_generation_seed(call_seed):
                 if cex_hint is not None:
-                    return self._call_with_timeout(
+                    refined = self._call_with_timeout(
                         lambda: inner.refine(rtl, locked_feedback, cex_hint=cex_hint),
                         timeout_sec=timeout_sec,
                     )
-                return self._call_with_timeout(
-                    lambda: inner.refine(rtl, locked_feedback),
-                    timeout_sec=timeout_sec,
-                )
+                else:
+                    refined = self._call_with_timeout(
+                        lambda: inner.refine(rtl, locked_feedback),
+                        timeout_sec=timeout_sec,
+                    )
+            ok = True
+            return refined
         finally:
             used = slot[0] if slot is not None else getattr(inner, "_last_usage", None)
             if slot_token is not None and isinstance(slot_var, ContextVar):
                 slot_var.reset(slot_token)
-            state.absorb_usage(used)
+            if used is not None or ok:
+                state.absorb_usage(used)
 
     def _with_interface_lock(self, text: str) -> str:
         if _is_submodule_generate_prompt(text):

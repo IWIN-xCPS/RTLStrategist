@@ -119,10 +119,103 @@ def _response_schema(messages: list[dict]) -> dict:
     }
 
 
+def _is_hf_repo_shorthand(spec: str) -> bool:
+    s = str(spec or "").strip()
+    if not s or s.startswith((".", "/", "\\")) or "://" in s:
+        return False
+    if len(s) >= 2 and s[1] == ":":
+        return False
+    parts = [p for p in s.split("/") if p]
+    return len(parts) >= 2 and not Path(s).exists()
+
+
+def _resolve_model_target(
+    model_path: str,
+    subfolder: str | None = None,
+    *,
+    local_files_only: bool = True,
+) -> tuple[str, str | None]:
+    """Normalize local multi-variant folders or Hugging Face repo/subfolder specs."""
+    raw = str(model_path or "").strip()
+    sub = str(subfolder).strip("/") if subfolder else None
+    p = Path(raw)
+    if p.exists():
+        if sub is None and p.is_dir() and not (p / "config.json").is_file():
+            for candidate in ("4B", "3B"):
+                if (p / candidate / "config.json").is_file():
+                    return raw, candidate
+        return raw, sub
+
+    if sub is None and _is_hf_repo_shorthand(raw):
+        parts = [part for part in raw.split("/") if part]
+        if len(parts) >= 3:
+            repo_id = f"{parts[0]}/{parts[1]}"
+            tail = parts[2:]
+            if len(tail) >= 3 and tail[0] == "tree":
+                tail = tail[2:]
+            inferred = "/".join(tail).strip("/")
+            if inferred:
+                return repo_id, inferred
+        if len(parts) == 2 and not local_files_only:
+            try:
+                from huggingface_hub import HfApi
+
+                repo_files = set(HfApi().list_repo_files(raw, repo_type="model"))
+                if "config.json" not in repo_files:
+                    for candidate in ("4B", "3B"):
+                        if f"{candidate}/config.json" in repo_files:
+                            return raw, candidate
+            except Exception:
+                pass
+    return raw, sub
+
+
+def _is_standalone_model_target(
+    target: str,
+    subfolder: str | None = None,
+    *,
+    local_files_only: bool = True,
+) -> bool:
+    """Return True if target holds a standalone causal model rather than a PEFT adapter."""
+    p = Path(target)
+    if p.exists():
+        base = (p / subfolder) if subfolder else p
+        return (base / "config.json").is_file() and not (base / "adapter_config.json").is_file()
+    if not local_files_only and _is_hf_repo_shorthand(target):
+        try:
+            from huggingface_hub import HfApi
+
+            repo_files = set(HfApi().list_repo_files(target, repo_type="model"))
+            prefix = f"{subfolder}/" if subfolder else ""
+            return f"{prefix}config.json" in repo_files and f"{prefix}adapter_config.json" not in repo_files
+        except Exception:
+            return False
+    return False
+
+
+def _from_pretrained_kwargs(
+    *,
+    local_files_only: bool,
+    trust_remote_code: bool,
+    subfolder: str | None = None,
+    torch_dtype=None,
+) -> dict:
+    kwargs: dict = {
+        "local_files_only": local_files_only,
+        "trust_remote_code": trust_remote_code,
+    }
+    if subfolder:
+        kwargs["subfolder"] = subfolder
+    if torch_dtype is not None:
+        kwargs["torch_dtype"] = torch_dtype
+    return kwargs
+
+
 def _load_causal_model(
     model_path: str,
     adapter_path: str | None = None,
     *,
+    subfolder: str | None = None,
     device: str = "cuda",
     cpu_threads: int = 24,
     local_files_only: bool = True,
@@ -136,19 +229,42 @@ def _load_causal_model(
     if device == "cpu":
         torch.set_num_threads(max(1, int(cpu_threads)))
     dtype = torch.bfloat16 if device == "cuda" else torch.float32
+    load_target = model_path
+    load_subfolder = subfolder
+    load_local = local_files_only
+    peft_adapter = str(adapter_path).strip() if adapter_path else ""
+    if peft_adapter.lower() == "none":
+        peft_adapter = ""
+
+    if peft_adapter:
+        adapter_local = local_files_only if adapter_local_files_only is None else adapter_local_files_only
+        resolved_adapter, adapter_sub = _resolve_model_target(
+            peft_adapter,
+            None,
+            local_files_only=adapter_local,
+        )
+        if _is_standalone_model_target(resolved_adapter, adapter_sub, local_files_only=adapter_local):
+            load_target = resolved_adapter
+            load_subfolder = adapter_sub
+            load_local = adapter_local
+            peft_adapter = ""
+
     model = AutoModelForCausalLM.from_pretrained(
-        model_path,
-        local_files_only=local_files_only,
-        trust_remote_code=trust_remote_code,
-        torch_dtype=dtype,
+        load_target,
+        **_from_pretrained_kwargs(
+            local_files_only=load_local,
+            trust_remote_code=trust_remote_code,
+            subfolder=load_subfolder,
+            torch_dtype=dtype,
+        ),
     )
-    if adapter_path:
+    if peft_adapter:
         from peft import PeftModel
 
         adapter_local = local_files_only if adapter_local_files_only is None else adapter_local_files_only
         model = PeftModel.from_pretrained(
             model,
-            adapter_path,
+            peft_adapter,
             local_files_only=adapter_local,
         )
         if device == "cpu" and hasattr(model, "merge_and_unload"):
@@ -196,6 +312,7 @@ def _tokenizer_data(tokenizer):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-path", required=True)
+    ap.add_argument("--subfolder", default=None, help="optional model repository subfolder (e.g. 4B or 3B)")
     ap.add_argument("--adapter-path")
     ap.add_argument("--model-id", required=True)
     ap.add_argument("--port", type=int, required=True)
@@ -223,15 +340,40 @@ def main() -> None:
 
     device = ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
     model_local_only = bool(args.local_files_only or Path(args.model_path).exists())
-    adapter_local_only = bool(args.local_files_only or (args.adapter_path and Path(args.adapter_path).exists()))
-    tokenizer = AutoTokenizer.from_pretrained(
+    adapter_arg = str(args.adapter_path).strip() if args.adapter_path else ""
+    if adapter_arg.lower() == "none":
+        adapter_arg = ""
+    adapter_local_only = bool(args.local_files_only or (adapter_arg and Path(adapter_arg).exists()))
+
+    resolved_model_path, resolved_subfolder = _resolve_model_target(
         args.model_path,
+        args.subfolder,
         local_files_only=model_local_only,
-        trust_remote_code=args.trust_remote_code,
+    )
+    tokenizer_target, tokenizer_subfolder = resolved_model_path, resolved_subfolder
+    tokenizer_local_only = model_local_only
+    if adapter_arg:
+        resolved_adapter, adapter_sub = _resolve_model_target(
+            adapter_arg,
+            None,
+            local_files_only=adapter_local_only,
+        )
+        if _is_standalone_model_target(resolved_adapter, adapter_sub, local_files_only=adapter_local_only):
+            tokenizer_target, tokenizer_subfolder = resolved_adapter, adapter_sub
+            tokenizer_local_only = adapter_local_only
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        tokenizer_target,
+        **_from_pretrained_kwargs(
+            local_files_only=tokenizer_local_only,
+            trust_remote_code=args.trust_remote_code,
+            subfolder=tokenizer_subfolder,
+        ),
     )
     model = _load_causal_model(
-        args.model_path,
-        args.adapter_path,
+        resolved_model_path,
+        adapter_arg or None,
+        subfolder=resolved_subfolder,
         device=device,
         cpu_threads=args.cpu_threads,
         local_files_only=model_local_only,
