@@ -3,23 +3,24 @@
 <h1>[AAAI 2027] RTLStrategist: Task-Adaptive and Revisable Workflow Strategies for Multi-Agent RTL Generation</h1>
 
 <p>
-  <strong>Shukai Liu</strong><sup>1,2</sup>,
-  <strong>Yu Zhou</strong><sup>3</sup>,
-  <strong>Qimin Xu</strong><sup>1,2*</sup>,
-  <strong>Siyu Wang</strong><sup>1,2</sup>,
-  <strong>Cailian Chen</strong><sup>1,2</sup>,
-  <strong>Xinping Guan</strong><sup>1,2</sup>
+  <strong>Shukai Liu</strong><sup>1,2,3</sup>,
+  <strong>Yu Zhou</strong><sup>4</sup>,
+  <strong>Qimin Xu</strong><sup>1,2,3*</sup>,
+  <strong>Siyu Wang</strong><sup>1,2,3</sup>,
+  <strong>Cailian Chen</strong><sup>1,2,3</sup>,
+  <strong>Xinping Guan</strong><sup>1,2,3</sup>
 </p>
 
 <p>
   <sup>1</sup>School of Automation and Intelligent Sensing, Shanghai Jiao Tong University<br>
   <sup>2</sup>Key Laboratory of System Control and Information Processing, Ministry of Education of China<br>
-  <sup>3</sup>School of Electrical Engineering, Shanghai Jiao Tong University
+  <sup>3</sup>Shanghai Key Laboratory for Perception and Control in Industrial Network Systems<br>
+  <sup>4</sup>School of Electrical Engineering, Shanghai Jiao Tong University
 </p>
 
 <p>
   <a href="https://aaai.org/"><img src="https://img.shields.io/badge/AAAI-2027-5B4FE9" alt="AAAI 2027"></a>
-  <a href="#citation"><img src="https://img.shields.io/badge/Paper-Coming%20Soon-B31B1B" alt="Paper"></a>
+  <a href="https://arxiv.org/abs/2612.28436"><img src="https://img.shields.io/badge/arXiv-2612.28436-B31B1B?logo=arxiv&logoColor=white" alt="arXiv"></a>
   <a href="https://huggingface.co/Frostyyume/RTLStrategist-Planner"><img src="https://img.shields.io/badge/Weights-Hugging%20Face-FFD21E?logo=huggingface&logoColor=black" alt="Weights"></a>
   <img src="https://img.shields.io/badge/Benchmarks-VerilogEval--v2--ext%20%7C%20RTLLM--v2%20%7C%20CVDP-0A7EC2" alt="Benchmarks">
   <img src="https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
@@ -575,7 +576,7 @@ For the matched global-credit GRPO ablation, pass `--config configs/planner_grpo
 
 ## Citation
 
-Cite the AAAI 2027 paper using the following BibTeX entry.
+Cite the AAAI 2027 paper ([arXiv:2612.28436](https://arxiv.org/abs/2612.28436)) using the following BibTeX entry.
 
 ```bibtex
 @inproceedings{liu2027rtlstrategist,
