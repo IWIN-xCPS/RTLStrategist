@@ -477,8 +477,6 @@ Cite the AAAI 2027 paper ([arXiv:2612.28436](https://arxiv.org/abs/2612.28436)) 
 
 RTLStrategist builds on public RTL benchmarks and prior agentic verification efforts, including [VerilogEval](https://github.com/NVlabs/verilog-eval), [Veri-Sure](https://github.com/xyjoey/Veri-Sure) (`VerilogEval-v2-ext`), [RTLLM](https://github.com/hkust-zhiyao/RTLLM), and [CVDP](https://huggingface.co/datasets/nvidia/cvdp-benchmark-dataset). Our Planner training and workflow execution stack relies on [Qwen2.5-Coder](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct), [Transformers](https://github.com/huggingface/transformers), [TRL](https://github.com/huggingface/trl), [PEFT](https://github.com/huggingface/peft), [RestrictedPython](https://github.com/zopefoundation/RestrictedPython), [cocotb](https://github.com/cocotb/cocotb), and the open-source EDA toolchain—[Verilator](https://www.veripool.org/verilator/), [Icarus Verilog](https://github.com/steveicarus/iverilog), [Yosys](https://github.com/YosysHQ/yosys), [SymbiYosys](https://github.com/YosysHQ/sby), and [Z3](https://github.com/Z3Prover/z3).
 
-This work was supported in part by the Natural Science Foundation of Shanghai under Grant 25ZR1401198, and in part by the National Natural Science Foundation of China under Grant U22A2050 and Grant 62432009.
-
 ---
 
 <a id="license"></a>
