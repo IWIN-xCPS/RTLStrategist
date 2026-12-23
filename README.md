@@ -53,7 +53,7 @@
 
 <a id="highlights"></a>
 
-## Highlights
+## ✨ Highlights
 
 **RTLStrategist** adapts multi-agent RTL generation to each design. A counter and a handshake controller can require different checks and repair strategies. The Strategy Planner encodes the design’s semantic risks, verification needs, execution choices, and resource budget in a typed **RTL Strategy Sketch**.
 
@@ -78,16 +78,16 @@
   </tr>
 </table>
 
-- **Strategy learning.** Supervised fine-tuning (SFT) teaches the Planner to produce and revise sketches. GRPO-CFA uses paired executions that differ in one field to assign credit to that field’s tokens.
-- **Workflow synthesis.** The Workflow Realizer uses the workflow family as a starting point and translates the full sketch into a `WorkflowSpec`. A validator checks agent roles, data flow, tool schedules, repair policies, and resource limits.
-- **Two-level adaptation.** The inner loop repairs RTL within the current workflow. If diagnostics give little guidance or repairs stall, the outer loop can revise the sketch and generate a new workflow.
-- **Strategy–Evidence Alignment (SEA).** RASE@1M measures risk-aligned successes per million raw model tokens. Risk-Targeted Revision (RTR) measures how closely edits address the risks identified after a failure.
+- 🎯 **Strategy learning.** Supervised fine-tuning (SFT) teaches the Planner to produce and revise sketches. GRPO-CFA uses paired executions that differ in one field to assign credit to that field’s tokens.
+- 🧩 **Workflow synthesis.** The Workflow Realizer uses the workflow family as a starting point and translates the full sketch into a `WorkflowSpec`. A validator checks agent roles, data flow, tool schedules, repair policies, and resource limits.
+- 🔁 **Two-level adaptation.** The inner loop repairs RTL within the current workflow. If diagnostics give little guidance or repairs stall, the outer loop can revise the sketch and generate a new workflow.
+- 📐 **Strategy–Evidence Alignment (SEA).** RASE@1M measures risk-aligned successes per million raw model tokens. Risk-Targeted Revision (RTR) measures how closely edits address the risks identified after a failure.
 
 ---
 
 <a id="method"></a>
 
-## Method
+## 🧠 Method
 
 ### 1. Typed RTL Strategy Sketch
 
@@ -164,7 +164,7 @@ Training updates the **Strategy Planner** (`Qwen2.5-Coder-3B-Instruct`) in two s
 
 <a id="main-results"></a>
 
-## Main Results
+## 🏆 Main Results
 
 The tables report results over three runs on **VerilogEval-v2-ext**, **RTLLM-v2**, and **CVDP cid003**. **Bold** marks the best score and <u>underlining</u> marks the runner-up.
 
@@ -333,9 +333,9 @@ The tables report results over three runs on **VerilogEval-v2-ext**, **RTLLM-v2*
 
 <a id="quick-start"></a>
 
-## Quick Start & Reproduction
+## 🚀 Quick Start & Reproduction
 
-### Codebase Layout & Guides
+### 🗂️ Codebase Layout & Guides
 
 - **Strategy Planner** (`src/meta_agent/`). The Planner emits a `StrategySketch` and revises it through an `AdaptationDecision`. The [Planner server](scripts/serve_planner.py) exposes an OpenAI-compatible endpoint.
 - **Workflow Realizer and runtime** (`src/meta_agent/workflow_realizer.py`, `src/workflow_runtime/`). The Realizer produces a typed `WorkflowSpec`. A deterministic renderer converts the validated specification to Python. The runtime executes it with `RestrictedPython` and records tool calls.
@@ -344,7 +344,7 @@ The tables report results over three runs on **VerilogEval-v2-ext**, **RTLLM-v2*
 
 [Reproduction guide](docs/reproduction.md) &middot; [Model weights and serving](models/README.md) &middot; [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-### Zero-Model CPU Smoke Check
+### ⚡ Zero-Model CPU Smoke Check
 
 Run the CPU smoke test on Linux/POSIX with Python 3.11+ and either `iverilog`/`vvp` or `verilator` on `PATH`. It uses a local fixture and makes no model calls.
 
@@ -360,7 +360,7 @@ pytest -q
 Use a fresh `--output` directory for each run. The smoke test simulates a fixed design, saves `final_selected_rtl.sv`, and verifies the SHA-256 digest in `sealed_official_receipt.json`. It also checks that the judge rejects a control design that passes public simulation.
 
 <details>
-<summary><strong>Benchmark Suite &amp; Ingestion</strong></summary>
+<summary><strong>📦 Benchmark Suite &amp; Ingestion</strong></summary>
 
 | Benchmark | Split / Subset | Role in Paper |
 | :--- | :--- | :--- |
@@ -373,7 +373,7 @@ Use both Icarus and Verilator for default evaluation. See [docs/reproduction.md]
 </details>
 
 <details>
-<summary><strong>Model-Backed Evaluation &amp; Ablation Commands</strong></summary>
+<summary><strong>📊 Model-Backed Evaluation &amp; Ablation Commands</strong></summary>
 
 1. Start the OpenAI-compatible Planner endpoint from [`Frostyyume/RTLStrategist-Planner`](https://huggingface.co/Frostyyume/RTLStrategist-Planner) (`4B/` recommended, or pass `--subfolder 3B`):
 
@@ -419,7 +419,7 @@ python -m scripts.summarize_repeats --help
 </details>
 
 <details>
-<summary><strong>Two-Stage Strategy Planner Training (SFT + GRPO-CFA)</strong></summary>
+<summary><strong>🏋️ Two-Stage Strategy Planner Training (SFT + GRPO-CFA)</strong></summary>
 
 ```sh
 python -m pip install '.[train]'
@@ -444,11 +444,13 @@ For the matched global-credit GRPO ablation, pass `--config configs/planner_grpo
 </details>
 
 <details>
-<summary><strong>Core Dependencies &amp; EDA Toolchain</strong></summary>
+<summary><strong>🛠️ Core Dependencies &amp; EDA Toolchain</strong></summary>
 
 - **Runtime &amp; Training.** Linux/POSIX, Python 3.11+, PyTorch, Transformers (`4.46–4.x`), TRL (`0.15.2`), PEFT, Accelerate, `RestrictedPython`, and `cocotb` (for CVDP via `.[cvdp]`).
 - **EDA Verification.** Icarus Verilog (`iverilog` / `vvp`), Verilator, Yosys, SymbiYosys, and Z3.
-- **Execution environment.** Run generated RTL and benchmark harnesses in a low-privilege container with [restricted file and credential access](docs/reproduction.md#1-environment-setup).
+
+> [!WARNING]
+> **Execution environment.** Run generated RTL and benchmark harnesses in a low-privilege container with [restricted file and credential access](docs/reproduction.md#1-environment-setup).
 
 </details>
 
@@ -456,7 +458,7 @@ For the matched global-credit GRPO ablation, pass `--config configs/planner_grpo
 
 <a id="citation"></a>
 
-## Citation
+## 📝 Citation
 
 Cite the AAAI 2027 paper ([arXiv:2612.28436](https://arxiv.org/abs/2612.28436)) using the following BibTeX entry.
 
@@ -473,7 +475,7 @@ Cite the AAAI 2027 paper ([arXiv:2612.28436](https://arxiv.org/abs/2612.28436)) 
 
 <a id="acknowledgments"></a>
 
-## Acknowledgments
+## 🙏 Acknowledgments
 
 RTLStrategist builds on public RTL benchmarks and prior agentic verification efforts, including [VerilogEval](https://github.com/NVlabs/verilog-eval), [Veri-Sure](https://github.com/xyjoey/Veri-Sure) (`VerilogEval-v2-ext`), [RTLLM](https://github.com/hkust-zhiyao/RTLLM), and [CVDP](https://huggingface.co/datasets/nvidia/cvdp-benchmark-dataset). Our Planner training and workflow execution stack relies on [Qwen2.5-Coder](https://huggingface.co/Qwen/Qwen2.5-Coder-3B-Instruct), [Transformers](https://github.com/huggingface/transformers), [TRL](https://github.com/huggingface/trl), [PEFT](https://github.com/huggingface/peft), [RestrictedPython](https://github.com/zopefoundation/RestrictedPython), [cocotb](https://github.com/cocotb/cocotb), and the open-source EDA toolchain—[Verilator](https://www.veripool.org/verilator/), [Icarus Verilog](https://github.com/steveicarus/iverilog), [Yosys](https://github.com/YosysHQ/yosys), [SymbiYosys](https://github.com/YosysHQ/sby), and [Z3](https://github.com/Z3Prover/z3).
 
@@ -481,6 +483,6 @@ RTLStrategist builds on public RTL benchmarks and prior agentic verification eff
 
 <a id="license"></a>
 
-## License
+## 📄 License
 
 This project is released under the [Apache License 2.0](LICENSE). External model weights, benchmark datasets, and EDA tools retain their respective upstream licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.
