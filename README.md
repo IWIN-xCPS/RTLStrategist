@@ -329,6 +329,164 @@ The tables report results over three runs on **VerilogEval-v2-ext**, **RTLLM-v2*
 
 <sub><em>Token counts average all raw per-task model tokens across 3 runs, including Planner and Realizer invocations.</em></sub>
 
+### Open-Weight & Lightweight Backbones
+
+We further evaluate RTLStrategist with open-weight local models (<code>iCoder-27B</code>, <code>Qwen4-35B-A3B</code>) alongside <code>DeepSeek-V4.1-Flash</code>. Across all three benchmarks, RTLStrategist lifts local open-weight models by +17.2 to +23.5 percentage points over direct generation, enabling fully local workers to match or surpass strong closed-source LLMs.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">Method</th>
+      <th align="center">VerilogEval-v2-ext</th>
+      <th align="center">RTLLM-v2</th>
+      <th align="center">CVDP cid003</th>
+      <th align="center">Macro Avg.</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="5"><strong><em>Direct RTL generation</em></strong></td>
+    </tr>
+    <tr>
+      <td>DeepSeek-V4.1-Flash</td>
+      <td align="center">85.17</td>
+      <td align="center">70.00</td>
+      <td align="center">62.82</td>
+      <td align="center">72.66</td>
+    </tr>
+    <tr>
+      <td>iCoder-27B (Q6_K)</td>
+      <td align="center">74.16</td>
+      <td align="center">64.00</td>
+      <td align="center">44.87</td>
+      <td align="center">61.01</td>
+    </tr>
+    <tr>
+      <td>iCoder-27B (BF16)</td>
+      <td align="center">77.51</td>
+      <td align="center">66.00</td>
+      <td align="center">41.03</td>
+      <td align="center">61.51</td>
+    </tr>
+    <tr>
+      <td>Qwen4-35B-A3B</td>
+      <td align="center">75.12</td>
+      <td align="center">62.00</td>
+      <td align="center">39.74</td>
+      <td align="center">58.95</td>
+    </tr>
+    <tr>
+      <td colspan="5"><strong><em>RTLStrategist</em></strong></td>
+    </tr>
+    <tr>
+      <td><strong>RTLStrategist (w. DeepSeek-V4.1-Flash)</strong></td>
+      <td align="center"><strong>95.22</strong></td>
+      <td align="center">72.00</td>
+      <td align="center"><strong>82.05</strong></td>
+      <td align="center"><strong>83.09</strong></td>
+    </tr>
+    <tr>
+      <td>RTLStrategist (w. iCoder-27B Q6_K)</td>
+      <td align="center">90.91</td>
+      <td align="center">72.00</td>
+      <td align="center">71.79</td>
+      <td align="center">78.23</td>
+    </tr>
+    <tr>
+      <td>RTLStrategist (w. iCoder-27B BF16)</td>
+      <td align="center">88.52</td>
+      <td align="center"><strong>80.00</strong></td>
+      <td align="center">71.79</td>
+      <td align="center">80.10</td>
+    </tr>
+    <tr>
+      <td>RTLStrategist (w. Qwen4-35B-A3B)</td>
+      <td align="center"><u>92.34</u></td>
+      <td align="center"><u>78.00</u></td>
+      <td align="center"><u>76.92</u></td>
+      <td align="center"><u>82.42</u></td>
+    </tr>
+  </tbody>
+</table>
+
+<sub><em>Evaluated under the open-source release toolchain (Icarus Verilog 11.0, Verilator 5.049, cocotb 2.1.0); intended for within-table comparison.</em></sub>
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">Method</th>
+      <th align="center">Easy (51)</th>
+      <th align="center">Medium (91)</th>
+      <th align="center">Hard (67)</th>
+      <th align="center">Overall (209)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="5"><strong><em>Direct RTL generation</em></strong></td>
+    </tr>
+    <tr>
+      <td>DeepSeek-V4.1-Flash</td>
+      <td align="center">96.08</td>
+      <td align="center">87.91</td>
+      <td align="center">73.13</td>
+      <td align="center">85.17</td>
+    </tr>
+    <tr>
+      <td>iCoder-27B (Q6_K)</td>
+      <td align="center">86.27</td>
+      <td align="center">78.02</td>
+      <td align="center">59.70</td>
+      <td align="center">74.16</td>
+    </tr>
+    <tr>
+      <td>iCoder-27B (BF16)</td>
+      <td align="center">94.12</td>
+      <td align="center">81.32</td>
+      <td align="center">59.70</td>
+      <td align="center">77.51</td>
+    </tr>
+    <tr>
+      <td>Qwen4-35B-A3B</td>
+      <td align="center">92.16</td>
+      <td align="center">75.82</td>
+      <td align="center">61.19</td>
+      <td align="center">75.12</td>
+    </tr>
+    <tr>
+      <td colspan="5"><strong><em>RTLStrategist</em></strong></td>
+    </tr>
+    <tr>
+      <td><strong>RTLStrategist (w. DeepSeek-V4.1-Flash)</strong></td>
+      <td align="center"><strong>100.00</strong></td>
+      <td align="center"><strong>95.60</strong></td>
+      <td align="center"><strong>91.04</strong></td>
+      <td align="center"><strong>95.22</strong></td>
+    </tr>
+    <tr>
+      <td>RTLStrategist (w. iCoder-27B Q6_K)</td>
+      <td align="center">98.04</td>
+      <td align="center">89.01</td>
+      <td align="center"><u>88.06</u></td>
+      <td align="center">90.91</td>
+    </tr>
+    <tr>
+      <td>RTLStrategist (w. iCoder-27B BF16)</td>
+      <td align="center"><strong>100.00</strong></td>
+      <td align="center">87.91</td>
+      <td align="center">80.60</td>
+      <td align="center">88.52</td>
+    </tr>
+    <tr>
+      <td>RTLStrategist (w. Qwen4-35B-A3B)</td>
+      <td align="center"><strong>100.00</strong></td>
+      <td align="center"><u>92.31</u></td>
+      <td align="center">86.57</td>
+      <td align="center"><u>92.34</u></td>
+    </tr>
+  </tbody>
+</table>
+
 ---
 
 <a id="quick-start"></a>
